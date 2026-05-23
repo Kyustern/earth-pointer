@@ -1,7 +1,7 @@
-import { argv } from "bun";
+import "bun";
 import * as fs from "fs";
 
-type StateExp = {
+export type State = {
     icao: string,
     callsign: string,
     origin_country: string,
@@ -20,10 +20,12 @@ type StateExp = {
     spi: boolean,
     position_source: number,
     category: number,
+    baro_altitude_km: number
 }
 
 //Order in which we receive each data points from the opensky API
-const _STATE_KEYS: (keyof StateExp)[] = [
+//Do not modify under any circumstances
+const _STATE_KEYS: (keyof State)[] = [
     "icao", "callsign", "origin_country", "time_position",
     "last_contact", "longitude", "latitude", "baro_altitude",
     "on_ground", "velocity", "true_track", "vertical_rate",
@@ -54,7 +56,7 @@ const parseRawState = (state: RawState) => {
             category
         ] = state;
 
-        const parsedState: StateExp = {
+        const parsedState: State = {
             icao: icao as string,
             callsign: callsign as string,
             origin_country: origin_country as string,
@@ -72,7 +74,9 @@ const parseRawState = (state: RawState) => {
             squawk: squawk as string,
             spi: spi as boolean,
             position_source: position_source as number,
-            category: category as number
+            category: category as number,
+            //Custom data
+            baro_altitude_km: (baro_altitude as number) / 1000
         };
 
         return parsedState
@@ -87,18 +91,37 @@ type ADSBResponse = {
     states: RawState[] | null
 }
 
-type FormattedAircraftData = {
-    [key: string]: { 
-        lat: number; 
-        lon: number, 
-        alt: number 
-    };
+export type FormattedAircraftData = {
+    [key: string]: State;
 }
 
 
 async function getAccessToken(): Promise<string> {
-    let clientId
-    let clientSecret
+    const tokenFilePath = "token_cache.json";
+    const TOKEN_EXPIRY_MINUTES = 30;
+
+    // Try to read cached token
+    try {
+        if (fs.existsSync(tokenFilePath)) {
+            const tokenData = JSON.parse(fs.readFileSync(tokenFilePath, "utf-8"));
+            const creationDate = new Date(tokenData.creation_date);
+            const now = new Date();
+
+            // Calculate age in minutes
+            const ageMinutes = (now.getTime() - creationDate.getTime()) / (1000 * 60);
+
+            // If token is still valid, return it
+            if (ageMinutes < TOKEN_EXPIRY_MINUTES && tokenData.access_token) {
+                console.log("Using cached token");
+                return tokenData.access_token;
+            }
+        }
+    } catch (error) {
+        console.warn("Error reading token cache, will fetch new token:", error);
+    }
+
+    // If no valid cached token, fetch new one
+    let clientId, clientSecret;
 
     try {
         const secrets = JSON.parse(fs.readFileSync("secrets.json", "utf-8"));
@@ -122,6 +145,7 @@ async function getAccessToken(): Promise<string> {
     params.append("client_secret", clientSecret);
 
     try {
+        const requestStartTime = new Date(); // Capture timestamp when request is initiated
         const response = await fetch(url, {
             method: "POST",
             headers: {
@@ -135,7 +159,16 @@ async function getAccessToken(): Promise<string> {
         }
 
         const data = await response.json();
-        console.log("LTES access token resp", data);
+
+        // Store the new token with creation date
+        const tokenCache = {
+            access_token: data.access_token,
+            creation_date: requestStartTime.toISOString()
+        };
+
+        fs.writeFileSync(tokenFilePath, JSON.stringify(tokenCache, null, 2));
+        console.log("Stored new token in cache");
+
         return data.access_token;
     } catch (error) {
         console.error("Error fetching access token:", error);
@@ -144,6 +177,7 @@ async function getAccessToken(): Promise<string> {
 }
 
 async function fetchAircraftData(token: string): Promise<ADSBResponse | null> {
+    //Toulouse bounding box
     const latmax = 44.1972;
     const lonmax = 2.2152;
     const lonmin = 0.6213;
@@ -178,12 +212,8 @@ function formatAircraftData(apiResponse: ADSBResponse | null): FormattedAircraft
 
     
     parsedStates.forEach((pstate) => {
-        if (pstate) {
-            result[pstate.icao] = {
-                lat: pstate.latitude,
-                lon: pstate.longitude,
-                alt: pstate.baro_altitude
-            }
+        if (pstate && !pstate.on_ground) {
+            result[pstate.callsign.trim()] = pstate
         }
     })
 
@@ -195,8 +225,13 @@ async function main() {
     try {
         const token = await getAccessToken();
         const aircrafts = await fetchAircraftData(token);
-        const formatedAircraftData = formatAircraftData(aircrafts)
-        console.log("LTES formatedAircraftData", formatedAircraftData);
+        const formatedAircraftData = formatAircraftData(aircrafts);
+        // Write to file if data is not null
+        if (formatedAircraftData) {
+            const outputPath = "src/assets/adsb_sample.json";
+            fs.writeFileSync(outputPath, JSON.stringify(formatedAircraftData, null, 2));
+            console.log(`Data written to ${outputPath}`);
+        }
     } catch (error) {
         console.error("Error in main function:", error);
     }

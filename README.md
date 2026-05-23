@@ -1,11 +1,19 @@
-# React + TypeScript + Vite
+# Earth Pointer
+This projects serves as a playground to build an airbone or celestial object tracker for a 2DOF camera unit.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Opensky
+The project uses opensky to  get sample aircraft data. To connect to their services you need to have a `secrets.json` at the root of the project structured like so :
+``` json
+{
+    "clientId": "xxx",
+    "clientSecret": "xxx"
+}
+```
+## Getting sample data
+Once setup, you can run `bun run scripts-pull-aircrafts`.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Finally
+You can run `bun run dev` !
 
 ## React Compiler
 

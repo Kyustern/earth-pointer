@@ -1,40 +1,71 @@
-import { useState } from 'react'
-import { useStore } from '../store/useStore'
-import { FlightSidebar } from './FlightSidebar'
+import { useState, useEffect } from 'react'
+import { useStore } from '../../store/useStore'
+import { FlightSidebar } from '../FlightSidebar'
 
 export const Sidebar = () => {
   const [latitude, setLatitude] = useState('43.6047')
   const [longitude, setLongitude] = useState('1.4442')
+  const [baroalt, setBaroalt] = useState('140')
+  const [darkTheme, setDarkTheme] = useState(false)
   const observerPosition = useStore(state => state.observerPosition)
+  const darkness = useStore(state => state.darkness)
+  const setDarkness = useStore(state => state.setDarkness)
   const setObserverPosition = useStore(state => state.setObserverPosition)
-  const setMode = useStore(state => state.setMode)
+  const setSelectionMode = useStore(state => state.setSelectionMode)
   const [isValid, setIsValid] = useState(true)
+
+  // Apply dark theme class to body
+  useEffect(() => {
+    if (darkTheme) {
+      document.body.classList.add('dark-theme')
+    } else {
+      document.body.classList.remove('dark-theme')
+    }
+  }, [darkTheme])
 
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     const lat = parseFloat(latitude)
     const lon = parseFloat(longitude)
-    
+    const baro_alt = parseFloat(baroalt)
+
     // Basic validation
     if (isNaN(lat) || isNaN(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
       setIsValid(false)
       return
     }
-    
+
     setIsValid(true)
-    setObserverPosition({ lat, lon })
+    setObserverPosition({ latitude: lat, longitude: lon, baro_altitude: baro_alt })
   }
 
   const handleModeSelect = (mode: 'airplane' | 'satellite' | 'spatial') => {
-    setMode(mode)
+    setSelectionMode(mode)
   }
 
   return (
-    <div className="fixed left-0 top-0 h-full w-80 bg-sidebar text-sidebar-foreground p-4 z-10">
-      <h1 className="text-xl font-bold mb-4">EarthPointer</h1>
-      
+    <div className="h-full sidebar text-sidebar-foreground p-4 z-10 col-span-1 dark-theme">
+      <div className="flex justify-between items-center mb-4">
+        <h1 className="text-xl font-bold">Earth Pointer</h1>
+        <button
+          onClick={() => setDarkTheme(!darkTheme)}
+          className="accent text-sidebar-primary-foreground px-3 py-1 rounded-full text-sm hover:bg-opacity-80 transition-colors"
+        >
+          {darkTheme ? '☀️' : '🌙'}
+        </button>
+        <input
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value={darkness}
+          onChange={(e) => setDarkness(parseFloat(e.target.value))}
+          className="absolute top-4 left-4 z-10 w-64"
+        />
+      </div>
+
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label htmlFor="latitude" className="block text-sm font-medium mb-1">
@@ -49,7 +80,7 @@ export const Sidebar = () => {
             placeholder="e.g. 43.6047"
           />
         </div>
-        
+
         <div>
           <label htmlFor="longitude" className="block text-sm font-medium mb-1">
             Longitude
@@ -63,11 +94,25 @@ export const Sidebar = () => {
             placeholder="e.g. 1.4442"
           />
         </div>
-        
+
+        <div>
+          <label htmlFor="baroalt" className="block text-sm font-medium mb-1">
+            Barometer Altitude
+          </label>
+          <input
+            type="text"
+            id="baroalt"
+            value={baroalt}
+            onChange={(e) => setBaroalt(e.target.value)}
+            className={`w-full px-3 py-2 border rounded-md ${!isValid ? 'border-red-500' : 'border-gray-300'}`}
+            placeholder="e.g. 1.4442"
+          />
+        </div>
+
         {!isValid && (
           <p className="text-red-500 text-sm">Please enter valid GPS coordinates</p>
         )}
-        
+
         <button
           type="submit"
           className="w-full bg-sidebar-primary text-sidebar-primary-foreground py-2 px-4 rounded-md hover:bg-opacity-90 transition-colors"
@@ -75,7 +120,7 @@ export const Sidebar = () => {
           Update Position
         </button>
       </form>
-      
+
       <div className="mt-8">
         <h2 className="text-lg font-semibold mb-2">Modes</h2>
         <div className="space-y-2">
@@ -102,7 +147,7 @@ export const Sidebar = () => {
           </button>
         </div>
       </div>
-      
+
       <FlightSidebar />
     </div>
   )

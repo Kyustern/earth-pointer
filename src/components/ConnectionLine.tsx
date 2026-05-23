@@ -1,13 +1,12 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { useStore } from '../store/useStore'
 
 export const ConnectionLine = () => {
-  const [line, setLine] = useState<THREE.Line | null>(null)
   const observerPosition = useStore(state => state.observerPosition)
   const selectedFlight = useStore(state => state.selectedFlight)
 
-  useEffect(() => {
+  const line = useMemo(() => {
     if (observerPosition && selectedFlight) {
       // Convert observer GPS to 3D position
       const earthRadius = 5
@@ -19,10 +18,10 @@ export const ConnectionLine = () => {
       const obsZ = earthRadius * Math.cos(obsLatRad) * Math.cos(obsLonRad)
       
       // Convert flight GPS to 3D position with altitude
-      const flightLatRad = THREE.MathUtils.degToRad(selectedFlight.lat)
-      const flightLonRad = THREE.MathUtils.degToRad(selectedFlight.lon)
+      const flightLatRad = THREE.MathUtils.degToRad(selectedFlight.latitude)
+      const flightLonRad = THREE.MathUtils.degToRad(selectedFlight.longitude)
       const altitudeScale = 0.1
-      const altitudeOffset = selectedFlight.alt * altitudeScale
+      const altitudeOffset = selectedFlight.baro_altitude * altitudeScale
       
       const flightX = (earthRadius + altitudeOffset) * Math.cos(flightLatRad) * Math.sin(flightLonRad)
       const flightY = (earthRadius + altitudeOffset) * Math.sin(flightLatRad)
@@ -38,10 +37,8 @@ export const ConnectionLine = () => {
       const material = new THREE.LineBasicMaterial({ color: 0xffff00, linewidth: 2 })
       const newLine = new THREE.Line(geometry, material)
       
-      setLine(newLine)
-    } else {
-      setLine(null)
-    }
+      return newLine
+    }  
   }, [observerPosition, selectedFlight])
 
   if (!line) return null

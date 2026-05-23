@@ -33,6 +33,8 @@ Once the Observer GPS coordinates are entered, the mode selection buttons become
 
 Once the user clicks a flight ID, another dot appears high above the earth surface in 3D space, with its altitude represented accurately relatively to the earth representation size.
 
+<!-- 
+Not relevant anymore ! :
 ### Technical implementation
 
 #### Tech stack
@@ -45,4 +47,4 @@ To render out the 3D scene the application should use Three.js and React-three-f
 
 #### Coordinates system
 
-While the coordinates of the observer and the airplanes comes in GPS format (latitude longitude and altitude), when the application has to store or represent an object in 3d space, it's coordinate will have to be converted to the radial (or spherical) coordinate system. Finally the coordinates will be converted for the right-handed cartesian coordinate system for ThreeJS.
+While the coordinates of the observer and the airplanes comes in GPS format (latitude longitude and altitude), when the application has to store or represent an object in 3d space, it's coordinate will have to be converted to the radial (or spherical) coordinate system. Finally the coordinates will be converted for the right-handed cartesian coordinate system for ThreeJS. -->

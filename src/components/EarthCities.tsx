@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
+import { kmToSceneUnits } from '../utilities/unitConversions'
 
 export const EarthCities = () => {
   const cities = useMemo(() => {
@@ -17,9 +18,22 @@ export const EarthCities = () => {
       { name: 'Bordeaux', lat: 44.8378, lon: -0.5792 }
     ]
     
+    // Create a canvas for text rendering
+    const canvas = document.createElement('canvas')
+    const context = canvas.getContext('2d')
+    canvas.width = 256
+    canvas.height = 128
+    
+    if (context) {
+      context.font = 'Bold 20px Arial'
+      context.fillStyle = 'white'
+      context.textAlign = 'center'
+      context.textBaseline = 'middle'
+    }
+    
     cityData.forEach(city => {
       // Convert GPS coordinates to 3D position on sphere
-      const radius = 5
+      const radius = 5 // City distance to earth center
       const latRad = THREE.MathUtils.degToRad(city.lat)
       const lonRad = THREE.MathUtils.degToRad(city.lon)
       
@@ -27,16 +41,35 @@ export const EarthCities = () => {
       const y = radius * Math.sin(latRad)
       const z = radius * Math.cos(latRad) * Math.cos(lonRad)
       
-      // Create city marker (small sphere)
+      // Create smaller city marker (reduced from 0.05 to 0.03)
       const cityMarker = new THREE.Mesh(
-        new THREE.SphereGeometry(0.05, 16, 16),
+        new THREE.SphereGeometry(kmToSceneUnits(10), 16, 16),
         new THREE.MeshBasicMaterial({ color: 0xff0000 })
       )
       cityMarker.position.set(x, y, z)
       group.add(cityMarker)
       
-      // Add city name label (simplified - in a real app you'd use HTML overlay or sprite)
-      console.log(`City ${city.name} at:`, { x, y, z })
+      // Create city name label using sprite
+      if (context) {
+        // Clear canvas
+        context.clearRect(0, 0, canvas.width, canvas.height)
+        
+        // Draw city name
+        // context.fillText(city.name, canvas.width / 2, canvas.height / 2)
+        
+        // Create texture from canvas
+        const texture = new THREE.CanvasTexture(canvas)
+        
+        // Create sprite material
+        const spriteMaterial = new THREE.SpriteMaterial({ map: texture })
+        
+        // Create sprite
+        const sprite = new THREE.Sprite(spriteMaterial)
+        sprite.position.set(x, y + 0.3, z) // Position above the marker
+        sprite.scale.set(0.5, 0.25, 1) // Adjust size
+        
+        group.add(sprite)
+      }
     })
     
     return group

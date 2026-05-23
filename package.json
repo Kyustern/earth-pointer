@@ -8,11 +8,12 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "scripts-pull-aircrafts": "bun ./scripts/pull-airplanes.ts --lat 43.60425098208394 --lon 1.4431843341890707"
+    "scripts-pull-aircrafts": "bun ./src/scripts/pull-airplanes.ts --lat 43.60425098208394 --lon 1.4431843341890707"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.5.0",
+    "@tailwindcss/vite": "^4.2.2",
     "@types/three": "^0.183.1",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
@@ -32,6 +33,7 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.4.0",
-    "vite": "^8.0.1"
+    "vite": "^8.0.1",
+    "vite-tsconfig-paths": "^6.1.1"
   }
 }

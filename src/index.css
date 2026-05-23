@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 :root {
   --text: #6b6375;
   --text-h: #08060d;
@@ -50,21 +52,50 @@
   }
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+/* Fun dark theme for our app */
+.dark-theme {
+  --text: #e0e0e0;
+  --text-h: #ffffff;
+  --bg: #0f1419;
+  --border: #2a3441;
+  --code-bg: #1a232e;
+  --accent: #6366f1;
+  --accent-bg: rgba(99, 102, 241, 0.15);
+  --accent-border: rgba(99, 102, 241, 0.5);
+  --social-bg: rgba(47, 48, 58, 0.5);
+  --shadow:
+    rgba(0, 0, 0, 0.6) 0 10px 20px -5px, rgba(0, 0, 0, 0.4) 0 4px 8px -2px;
 }
 
-body {
-  margin: 0;
+.dark-theme .sidebar {
+  background-color: #1e293b;
+  color: #e0e0e0;
 }
+
+.dark-theme .sidebar-accent {
+  background-color: #334155;
+}
+
+.dark-theme .sidebar-primary {
+  background-color: #4f46e5;
+}
+
+.dark-theme .sidebar-primary-foreground {
+  color: #ffffff;
+}
+
+.dark-theme .accent {
+  background-color: #6366f1;
+}
+
+.dark-theme .flight-item:hover {
+  background-color: rgba(99, 102, 241, 0.2);
+}
+
+#root {
+  margin: 0 auto;
+}
+
 
 h1,
 h2 {

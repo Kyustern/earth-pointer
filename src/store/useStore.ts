@@ -1,18 +1,23 @@
 import { create } from 'zustand'
+import { State } from '../scripts/pull-airplanes'
 
-type Coordinates = {
-  lat: number
-  lon: number
-  alt?: number
-}
+// type Coordinates = {
+//   lat: number
+//   lon: number
+//   baro_alt: number
+// }
+
+type Coordinates = Pick<State, "baro_altitude" | "latitude" |"longitude">
 
 type StoreState = {
   observerPosition: Coordinates | null
   setObserverPosition: (position: Coordinates) => void
-  selectedFlight: any | null
-  setSelectedFlight: (flight: any) => void
-  mode: 'airplane' | 'satellite' | 'spatial' | null
-  setMode: (mode: 'airplane' | 'satellite' | 'spatial' | null) => void
+  selectedFlight: State | null
+  setSelectedFlight: (flight: State) => void
+  selectionMode: 'airplane' | 'satellite' | 'spatial' | null
+  setSelectionMode: (mode: 'airplane' | 'satellite' | 'spatial' | null) => void
+  darkness: number
+  setDarkness: (darkness: number) => void
 }
 
 export const useStore = create<StoreState>((set) => ({
@@ -20,6 +25,8 @@ export const useStore = create<StoreState>((set) => ({
   setObserverPosition: (position) => set({ observerPosition: position }),
   selectedFlight: null,
   setSelectedFlight: (flight) => set({ selectedFlight: flight }),
-  mode: null,
-  setMode: (mode) => set({ mode: mode })
+  selectionMode: null,
+  setSelectionMode: (mode) => set({ selectionMode: mode }),
+  darkness: 0.5,
+  setDarkness: (darkness) => set({darkness})
 }))
