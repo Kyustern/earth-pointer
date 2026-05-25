@@ -32,7 +32,7 @@ export const ObserverMarker = () => {
   return (
     <>
       <mesh position={position}>
-        <sphereGeometry args={[kmToSceneUnits(10), 16, 16]} />
+        <sphereGeometry args={[kmToSceneUnits(1), 16, 16]} />
         <meshBasicMaterial color="blue" transparent opacity={1} />
       </mesh>
       <mesh position={position} quaternion={quaternion}>

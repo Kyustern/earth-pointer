@@ -38,7 +38,7 @@ export const AirplaneMarker = () => {
 
   return (
     <mesh position={position}>
-      <sphereGeometry args={[kmToSceneUnits(5), 32, 32]} />
+      <sphereGeometry args={[kmToSceneUnits(1), 32, 32]} />
   
       <meshStandardMaterial color="green" />
     </mesh>

@@ -20,8 +20,14 @@ type StoreState = {
   setDarkness: (darkness: number) => void
 }
 
+const DEFAULT_OBSERVER_POSITION: Coordinates = {
+  latitude: 43.6047,
+  longitude: 1.4442,
+  baro_altitude: 140,
+}
+
 export const useStore = create<StoreState>((set) => ({
-  observerPosition: null,
+  observerPosition: DEFAULT_OBSERVER_POSITION,
   setObserverPosition: (position) => set({ observerPosition: position }),
   selectedFlight: null,
   setSelectedFlight: (flight) => set({ selectedFlight: flight }),

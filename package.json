@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "bun build.ts",
     "lint": "eslint .",
     "preview": "vite preview",
     "scripts-pull-aircrafts": "bun ./src/scripts/pull-airplanes.ts --lat 43.60425098208394 --lon 1.4431843341890707"

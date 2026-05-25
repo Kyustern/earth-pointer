@@ -3,6 +3,7 @@ import { Canvas, extend, useThree, Camera } from "@react-three/fiber"
 import { useRef, useEffect, useState, useMemo } from "react"
 import { useStore } from "../../store/useStore"
 import { AirplaneMarker } from "../AirplaneMarker"
+import { AzimuthAngleOverlay } from "../AzimuthAngleOverlay"
 import { ConnectionLine } from "../ConnectionLine"
 import { EarthCities } from "../EarthCities"
 import { EarthGrid } from "../EarthGrid"
@@ -136,7 +137,8 @@ export const MainScene = () => {
                     <EarthCities />
                     <ObserverMarker />
                     <AirplaneMarker />
-                    {/* <ConnectionLine /> */}
+                    <ConnectionLine />
+                    <AzimuthAngleOverlay />
                 </SpinningEarth>
                 <OrbitControls
                     ref={controlsRef}

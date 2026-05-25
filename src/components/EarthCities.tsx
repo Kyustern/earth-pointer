@@ -41,12 +41,18 @@ export const EarthCities = () => {
       const y = radius * Math.sin(latRad)
       const z = radius * Math.cos(latRad) * Math.cos(lonRad)
       
-      // Create smaller city marker (reduced from 0.05 to 0.03)
-      const cityMarker = new THREE.Mesh(
-        new THREE.SphereGeometry(kmToSceneUnits(10), 16, 16),
-        new THREE.MeshBasicMaterial({ color: 0xff0000 })
+      const position = new THREE.Vector3(x, y, z)
+      const quaternion = new THREE.Quaternion().setFromUnitVectors(
+        new THREE.Vector3(0, 0, 1),
+        position.clone().negate().normalize()
       )
-      cityMarker.position.set(x, y, z)
+
+      const cityMarker = new THREE.Mesh(
+        new THREE.CircleGeometry(kmToSceneUnits(5), 32),
+        new THREE.MeshBasicMaterial({ color: 0xff0000, side: THREE.DoubleSide })
+      )
+      cityMarker.position.copy(position)
+      cityMarker.quaternion.copy(quaternion)
       group.add(cityMarker)
       
       // Create city name label using sprite
