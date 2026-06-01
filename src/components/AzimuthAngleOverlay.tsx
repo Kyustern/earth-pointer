@@ -2,7 +2,8 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import { useStore } from '../store/useStore'
 import { gpsToScenePosition } from '../utilities/cameraUtils'
-import { kmToSceneUnits, SCENE_EARTH_RADIUS } from '../utilities/unitConversions'
+import { SCENE_EARTH_RADIUS } from '../utilities/unitConversions'
+import { RadialFadeMaterial } from './RadialFadeMaterial'
 
 const NORTH_POLE = new THREE.Vector3(0, SCENE_EARTH_RADIUS, 0)
 const SEGMENTS = 48
@@ -29,22 +30,21 @@ export const AzimuthAngleOverlay = () => {
     const north = NORTH_POLE.clone().sub(up.clone().multiplyScalar(NORTH_POLE.dot(up))).normalize()
     const east = new THREE.Vector3().crossVectors(north, up).normalize()
     const toFlight = flightPoint.clone().sub(observerPoint)
-    const horizontalFlightDirection = toFlight.sub(up.clone().multiplyScalar(toFlight.dot(up))).normalize()
+
+    const horizontalFlightDirection = toFlight.clone().sub(up.clone().multiplyScalar(toFlight.dot(up))).normalize()
 
     const signedAzimuth = Math.atan2(
       horizontalFlightDirection.dot(east),
       horizontalFlightDirection.dot(north)
     )
-    const azimuth = signedAzimuth < 0 ? signedAzimuth + Math.PI * 2 : signedAzimuth
-
-    const radius = kmToSceneUnits(500)
-    const surfaceOffset = up.clone().multiplyScalar(kmToSceneUnits(2))
-    const center = observerPoint.clone().add(surfaceOffset)
+    const verticalAngle = Math.asin(toFlight.clone().normalize().dot(up))
+    const radius = toFlight.length()
+    const center = up.clone().multiplyScalar(observerPoint.length())
 
     const vertices: number[] = []
     for (let index = 0; index < SEGMENTS; index += 1) {
-      const startAngle = (azimuth * index) / SEGMENTS
-      const endAngle = (azimuth * (index + 1)) / SEGMENTS
+      const startAngle = (signedAzimuth * index) / SEGMENTS
+      const endAngle = (signedAzimuth * (index + 1)) / SEGMENTS
       const startPoint = center.clone().add(
         north.clone().multiplyScalar(Math.cos(startAngle) * radius)
           .add(east.clone().multiplyScalar(Math.sin(startAngle) * radius))
@@ -72,10 +72,51 @@ export const AzimuthAngleOverlay = () => {
       center.clone().add(horizontalFlightDirection.clone().multiplyScalar(radius)),
     ])
 
+    // Vertical sector - shows elevation angle
+    const verticalVertices: number[] = []
+    const verticalSegments = 16
+    const verticalRadius = radius * 0.6
+    const verticalPlaneNormal = new THREE.Vector3().crossVectors(horizontalFlightDirection, up).normalize()
+    const verticalPlaneRight = new THREE.Vector3().crossVectors(up, verticalPlaneNormal).normalize()
+
+    for (let i = 0; i <= verticalSegments; i++) {
+      const t = i / verticalSegments
+      const angle = verticalAngle * t
+      const cosA = Math.cos(angle)
+      const sinA = Math.sin(angle)
+
+      verticalVertices.push(center.x, center.y, center.z)
+      verticalVertices.push(
+        center.x + verticalPlaneRight.x * cosA * verticalRadius,
+        center.y + verticalPlaneRight.y * cosA * verticalRadius + up.y * sinA * verticalRadius,
+        center.z + verticalPlaneRight.z * cosA * verticalRadius + up.z * sinA * verticalRadius
+      )
+      if (i > 0) {
+        const prevCosA = Math.cos(verticalAngle * (i - 1) / verticalSegments)
+        const prevSinA = Math.sin(verticalAngle * (i - 1) / verticalSegments)
+        verticalVertices.push(
+          center.x + verticalPlaneRight.x * prevCosA * verticalRadius,
+          center.y + verticalPlaneRight.y * prevCosA * verticalRadius + up.y * prevSinA * verticalRadius,
+          center.z + verticalPlaneRight.z * prevCosA * verticalRadius + up.z * prevSinA * verticalRadius
+        )
+      }
+    }
+
+    const verticalSectorGeometry = new THREE.BufferGeometry()
+    verticalSectorGeometry.setAttribute('position', new THREE.Float32BufferAttribute(verticalVertices, 3))
+
+    // Actual 3D flight direction line
+    const actualFlightRayGeometry = new THREE.BufferGeometry().setFromPoints([
+      center,
+      center.clone().add(toFlight.clone().normalize().multiplyScalar(radius)),
+    ])
+
     return {
       sectorGeometry,
       northRayGeometry,
       flightRayGeometry,
+      verticalSectorGeometry,
+      actualFlightRayGeometry,
     }
   }, [observerPosition, selectedFlight])
 
@@ -84,13 +125,13 @@ export const AzimuthAngleOverlay = () => {
   return (
     <group>
       <mesh geometry={overlay.sectorGeometry}>
-        <meshBasicMaterial color="#facc15" transparent opacity={0.22} side={THREE.DoubleSide} />
+        <RadialFadeMaterial color="#facc15" opacity={0.35} side={THREE.DoubleSide} />
       </mesh>
-      <line geometry={overlay.northRayGeometry}>
-        <lineBasicMaterial color="#38bdf8" transparent opacity={0.8} />
-      </line>
-      <line geometry={overlay.flightRayGeometry}>
-        <lineBasicMaterial color="#facc15" transparent opacity={0.9} />
+      <mesh geometry={overlay.verticalSectorGeometry}>
+        <RadialFadeMaterial color="#38bdf8" opacity={0.45} side={THREE.DoubleSide} />
+      </mesh>
+      <line geometry={overlay.actualFlightRayGeometry}>
+        <lineBasicMaterial color="#ef4444" transparent opacity={0.9} />
       </line>
     </group>
   )

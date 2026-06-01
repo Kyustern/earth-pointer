@@ -6,6 +6,7 @@ export const EarthCities = () => {
   const cities = useMemo(() => {
     const group = new THREE.Group()
     
+    
     // French cities with their approximate GPS coordinates
     const cityData = [
       { name: 'Toulouse', lat: 43.6047, lon: 1.4442 },
@@ -47,10 +48,14 @@ export const EarthCities = () => {
         position.clone().negate().normalize()
       )
 
+      const cityMaterial = new THREE.MeshBasicMaterial({ color: 0xff0000, side: THREE.DoubleSide })
+      cityMaterial.polygonOffset = true
+      cityMaterial.depthTest = false
       const cityMarker = new THREE.Mesh(
         new THREE.CircleGeometry(kmToSceneUnits(5), 32),
-        new THREE.MeshBasicMaterial({ color: 0xff0000, side: THREE.DoubleSide })
+        cityMaterial
       )
+      
       cityMarker.position.copy(position)
       cityMarker.quaternion.copy(quaternion)
       group.add(cityMarker)

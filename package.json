@@ -8,7 +8,9 @@
     "build": "bun build.ts",
     "lint": "eslint .",
     "preview": "vite preview",
-    "scripts-pull-aircrafts": "bun ./src/scripts/pull-airplanes.ts --lat 43.60425098208394 --lon 1.4431843341890707"
+    "scripts-scrap-aircrafts": "bun ./src/scripts/scrap-airplane.ts --lat 43.60425098208394 --lon 1.4431843341890707",
+    "scripts-scrap-3d": "bun ./src/scripts/scrap-3d/fetch-google-earth-tiles.ts",
+    "scripts-serve-tile-test": "bun ./src/scripts/cesium_test/serve-tile-test.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",
@@ -33,6 +35,8 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.4.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.60.0",
     "vite": "^8.0.1",
     "vite-tsconfig-paths": "^6.1.1"
   }

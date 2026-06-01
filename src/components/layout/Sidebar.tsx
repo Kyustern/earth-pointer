@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useStore } from '../../store/useStore'
-import { FlightSidebar } from '../FlightSidebar'
+import { FlightSidebar } from './FlightSidebar'
 
 export const Sidebar = () => {
   const [latitude, setLatitude] = useState('43.6047')

@@ -1,8 +1,9 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import * as THREE from 'three'
 import '@react-three/fiber'
 import { useStore } from '../store/useStore'
 import { kmToSceneUnits } from '../utilities/unitConversions'
+import { RadialFadeMaterial } from './RadialFadeMaterial'
 
 export const ObserverMarker = () => {
   const observerPosition = useStore(state => state.observerPosition)
@@ -37,7 +38,7 @@ export const ObserverMarker = () => {
       </mesh>
       <mesh position={position} quaternion={quaternion}>
         <circleGeometry args={[kmToSceneUnits(100), 32, 0, Math.PI * 2]} />
-        <meshBasicMaterial color="green" transparent opacity={0.5} side={THREE.DoubleSide} />
+        <RadialFadeMaterial color="green" opacity={0.5} side={THREE.DoubleSide} />
       </mesh>
     </>
   )

@@ -1,70 +1,25 @@
-import { useState, useEffect } from 'react'
-import { useStore } from '../store/useStore'
-import { FormattedAircraftData, State } from '../scripts/pull-airplanes'
+import { useStore } from '../../store/useStore'
+import type { FlightState } from '../../scripts/scrap-airplane'
 
 export const FlightSidebar = () => {
   const selectionMode = useStore(state => state.selectionMode)
   const setSelectionMode = useStore(state => state.setSelectionMode)
   const setSelectedFlight = useStore(state => state.setSelectedFlight)
-  const [flights, setFlights] = useState<FormattedAircraftData | null>()
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const flights = useStore(state => state.flights)
+  // const [flights, setFlights] = useState<FormattedAircraftData | null>()
 
-  // Fetch flight data from assets
-  useEffect(() => {
-    const fetchFlights = async () => {
-      try {
-        // Simulate API call delay
-        await new Promise(resolve => setTimeout(resolve, 500))
-        
-        const response = await fetch('/src/assets/adsb_sample.json')
-        if (!response.ok) {
-          throw new Error('Failed to fetch flight data')
-        }
-        
-        const data: FormattedAircraftData = await response.json()
-        
-        // Transform the data to match our expected format
-        // const transformedFlights = Object.values(data).map((flight: State) => ({
-        //   ...flight,
-        //   id: flight.callsign.trim()
-        // }))
-        
-        setFlights(data)
-        setLoading(false)
-      } catch (err) {
-        console.error('Error fetching flights:', err)
-        setError('Failed to load flight data')
-        setLoading(false)
-      }
-    }
-    
-    if (selectionMode === 'airplane') fetchFlights()
-  }, [selectionMode])
 
-  const handleFlightSelect = (flight: State) => {
+  const handleFlightSelect = (flight: FlightState) => {
     setSelectedFlight(flight)
     setSelectionMode(null)
   }
 
   if (selectionMode !== 'airplane') return null
 
-  if (loading) return (
+  if (!flights) return (
         <div className="flex items-center justify-center h-[70vh]">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-sidebar-primary"></div>
           <span className="ml-2">Loading flights...</span>
-        </div>
-      )
-
-        if (error) return (
-        <div className="text-red-500 p-4 h-[70vh] flex items-center justify-center">
-          {error}
-          <button
-            onClick={() => window.location.reload()}
-            className="mt-2 text-sm underline hover:text-red-400"
-          >
-            Retry
-          </button>
         </div>
       )
 

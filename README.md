@@ -10,7 +10,7 @@ The project uses opensky to  get sample aircraft data. To connect to their servi
 }
 ```
 ## Getting sample data
-Once setup, you can run `bun run scripts-pull-aircrafts`.
+Once setup, you can run `bun run scripts-scrap-aircrafts`.
 
 ## Finally
 You can run `bun run dev` !

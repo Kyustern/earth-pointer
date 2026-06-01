@@ -1,6 +1,11 @@
 import * as THREE from 'three'
 import { metersToSceneUnits, SCENE_EARTH_RADIUS } from './unitConversions'
 
+type FocusControls = {
+  target: THREE.Vector3
+  update: () => void
+} | null
+
 /**
  * Convert GPS coordinates to 3D position on a sphere
  * @param lat - Latitude in degrees
@@ -35,7 +40,7 @@ export function gpsToScenePosition(
  * @returns The converted gps coordinates to scene coordinates
  */
 export function focusCameraOnGPS(
-  controls: any,
+  controls: FocusControls,
   lat: number,
   lon: number,
   alt: number = 5
@@ -57,7 +62,7 @@ export function focusCameraOnGPS(
  * @param position - Target position as THREE.Vector3
  */
 export function focusCameraOnPosition(
-  controls: any,
+  controls: FocusControls,
   position: THREE.Vector3
 ): void {
   if (controls) {
@@ -73,7 +78,7 @@ export function focusCameraOnPosition(
  * @param duration - Animation duration in milliseconds (default: 1000)
  */
 export function animateCameraFocus(
-  controls: any,
+  controls: FocusControls,
   targetPosition: THREE.Vector3,
   duration: number = 1000
 ): void {
@@ -107,6 +112,6 @@ export function animateCameraFocus(
  * @param controls - OrbitControls instance
  * @returns Current target position as THREE.Vector3
  */
-export function getCurrentCameraFocus(controls: any): THREE.Vector3 {
+export function getCurrentCameraFocus(controls: FocusControls): THREE.Vector3 {
   return controls ? controls.target.clone() : new THREE.Vector3()
 }

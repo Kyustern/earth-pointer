@@ -1,7 +1,7 @@
 import "bun";
 import * as fs from "fs";
 
-export type State = {
+export type FlightState = {
     icao: string,
     callsign: string,
     origin_country: string,
@@ -23,9 +23,11 @@ export type State = {
     baro_altitude_km: number
 }
 
+export type Flights = Record<string, FlightState>
+
 //Order in which we receive each data points from the opensky API
 //Do not modify under any circumstances
-const _STATE_KEYS: (keyof State)[] = [
+const _STATE_KEYS: (keyof FlightState)[] = [
     "icao", "callsign", "origin_country", "time_position",
     "last_contact", "longitude", "latitude", "baro_altitude",
     "on_ground", "velocity", "true_track", "vertical_rate",
@@ -56,7 +58,7 @@ const parseRawState = (state: RawState) => {
             category
         ] = state;
 
-        const parsedState: State = {
+        const parsedState: FlightState = {
             icao: icao as string,
             callsign: callsign as string,
             origin_country: origin_country as string,
@@ -91,9 +93,9 @@ type ADSBResponse = {
     states: RawState[] | null
 }
 
-export type FormattedAircraftData = {
-    [key: string]: State;
-}
+// export type FormattedAircraftData = {
+//     [key: string]: FlightState;
+// }
 
 
 async function getAccessToken(): Promise<string> {
@@ -203,8 +205,8 @@ async function fetchAircraftData(token: string): Promise<ADSBResponse | null> {
     }
 }
 
-function formatAircraftData(apiResponse: ADSBResponse | null): FormattedAircraftData {
-    const result: FormattedAircraftData = {};
+function formatAircraftData(apiResponse: ADSBResponse | null): Flights {
+    const result: Flights = {};
 
     if (!apiResponse?.states) return result;
 

@@ -1,6 +1,7 @@
 import { OrbitControls, Stars } from "@react-three/drei"
-import { Canvas, extend, useThree, Camera } from "@react-three/fiber"
-import { useRef, useEffect, useState, useMemo } from "react"
+import { Canvas } from "@react-three/fiber"
+import { useRef, useEffect, useMemo } from "react"
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { useStore } from "../../store/useStore"
 import { AirplaneMarker } from "../AirplaneMarker"
 import { AzimuthAngleOverlay } from "../AzimuthAngleOverlay"
@@ -9,17 +10,14 @@ import { EarthCities } from "../EarthCities"
 import { EarthGrid } from "../EarthGrid"
 import { ObserverMarker } from "../ObserverMarker"
 import { SpinningEarth } from "../SpinningEarth"
-import { ZoomControl } from "../ZoomControl"
+import { ZoomControl } from "../layout/ZoomControl"
 import { focusCameraOnGPS, animateCameraFocus } from '../../utilities/cameraUtils'
 import * as THREE from 'three'
 import { kmToSceneUnits } from "@/utilities/unitConversions"
 // extend({ ZoomControl })
 
-const GradientBackground = ({ darknessMultiplier }: { darknessMultiplier: number }): null => {
-    const { scene } = useThree()
-    const textureRef = useRef<THREE.Texture | null>(null)
-
-    useEffect(() => {
+const GradientBackground = ({ darknessMultiplier }: { darknessMultiplier: number }) => {
+    const texture = useMemo(() => {
         const canvas = document.createElement('canvas')
         canvas.width = 2
         canvas.height = 512
@@ -42,26 +40,32 @@ const GradientBackground = ({ darknessMultiplier }: { darknessMultiplier: number
 
         const texture = new THREE.CanvasTexture(canvas)
         texture.magFilter = THREE.LinearFilter
-        textureRef.current = texture
-        scene.background = texture
-        // const axesHelper = new THREE.AxesHelper( 10 );
-        // scene.add(axesHelper)
+        return texture
+    }, [darknessMultiplier])
 
+    useEffect(() => {
         return () => {
             texture.dispose()
         }
-    }, [darknessMultiplier, scene])
+    }, [texture])
 
-    return null
+    return <primitive attach="background" object={texture} />
 }
 
 export const MainScene = () => {
-    const setObserverPosition = useStore(state => state.setObserverPosition)
     const observerPosition = useStore(state => state.observerPosition)
     const selectedFlight = useStore(state => state.selectedFlight)
     const mode = useStore(state => state.selectionMode)
     const darkness = useStore(state => state.darkness)
-    const controlsRef = useRef<THREE.OrbitControls>(null)
+    const setControls = useStore(state => state.setControls)
+    const controlsRef = useRef<OrbitControlsImpl>(null)
+
+    useEffect(() => {
+        if (controlsRef.current) {
+            setControls(controlsRef.current)
+        }
+    },
+    [setControls, controlsRef])
     // Set default position to Toulouse
     // useEffect(() => {
     //     setObserverPosition({ latitude: 43.6047, longitude: 1.4442, baro_altitude: 150 })
@@ -111,7 +115,9 @@ export const MainScene = () => {
     return (
         <div className="h-full relative">
 
-            <Canvas camera={{ position: [0, 0, 10], fov: 50, rotation: [0, 0, 0] }} onCreated={({ gl, camera }) => {
+            <Canvas 
+                camera={{ position: [0, 0, 10], fov: 50, rotation: [0, 0, 0], near: 0.01, far: 100 }} 
+                onCreated={({ gl }) => {
                 gl.setAnimationLoop(null)
                 const animate = () => {
                     controlsRef.current?.update()
@@ -129,7 +135,7 @@ export const MainScene = () => {
                 <pointLight position={[10, 10, 10]} />
                 <SpinningEarth>
                     <mesh>
-                        <sphereGeometry args={[5, 32, 32]} />
+                        <sphereGeometry args={[5, 128, 128]} />
                         <meshStandardMaterial color="lightgrey" />
                     </mesh>
                     <EarthGrid />
@@ -148,10 +154,12 @@ export const MainScene = () => {
                     maxDistance={cameraDistances.maxDistance}
                 />
                 <Stars radius={100} depth={50} count={5000} factor={4} saturation={0} fade speed={1} />
-                <ZoomControl controlsRef={controlsRef} zoomStep={5} />
             </Canvas>
-            <div className="absolute bottom-4 right-4 bg-black/70 text-white p-2 rounded text-xs font-mono">
-                {/* Camera: ({controlsRef.current.}, {cameraPos.y.toFixed(2)}, {cameraPos.z.toFixed(2)}) */}
+            <div className="absolute bottom-4 right-4 flex items-center gap-2">
+                <ZoomControl controlsRef={controlsRef} zoomStep={5} />
+                <div className="bg-black/70 text-white p-2 rounded text-xs font-mono">
+                    {/* Camera: ({controlsRef.current.}, {cameraPos.y.toFixed(2)}, {cameraPos.z.toFixed(2)}) */}
+                </div>
             </div>
         </div>
     )

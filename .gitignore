@@ -26,3 +26,6 @@ dist-ssr
 # Secrets
 secrets.json
 credentials.json
+
+#Assets
+public/assets/3d
