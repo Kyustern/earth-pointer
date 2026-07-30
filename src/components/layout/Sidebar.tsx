@@ -3,11 +3,11 @@ import { useStore } from '../../store/useStore'
 import { FlightSidebar } from './FlightSidebar'
 
 export const Sidebar = () => {
-  const [latitude, setLatitude] = useState('43.6047')
-  const [longitude, setLongitude] = useState('1.4442')
-  const [baroalt, setBaroalt] = useState('140')
-  const [darkTheme, setDarkTheme] = useState(false)
   const observerPosition = useStore(state => state.observerPosition)
+  const [latitude, setLatitude] = useState(observerPosition.latitude)
+  const [longitude, setLongitude] = useState(observerPosition.longitude)
+  const [baroalt, setBaroalt] = useState(observerPosition.baro_altitude)
+  const [darkTheme, setDarkTheme] = useState(false)
   const darkness = useStore(state => state.darkness)
   const setDarkness = useStore(state => state.setDarkness)
   const setObserverPosition = useStore(state => state.setObserverPosition)
@@ -27,9 +27,9 @@ export const Sidebar = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
 
-    const lat = parseFloat(latitude)
-    const lon = parseFloat(longitude)
-    const baro_alt = parseFloat(baroalt)
+    const lat = latitude
+    const lon = longitude
+    const baro_alt = baroalt
 
     // Basic validation
     if (isNaN(lat) || isNaN(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
@@ -75,7 +75,7 @@ export const Sidebar = () => {
             type="text"
             id="latitude"
             value={latitude}
-            onChange={(e) => setLatitude(e.target.value)}
+            onChange={(e) => setLatitude(parseFloat(e.target.value))}
             className={`w-full px-3 py-2 border rounded-md ${!isValid ? 'border-red-500' : 'border-gray-300'}`}
             placeholder="e.g. 43.6047"
           />
@@ -89,7 +89,7 @@ export const Sidebar = () => {
             type="text"
             id="longitude"
             value={longitude}
-            onChange={(e) => setLongitude(e.target.value)}
+            onChange={(e) => setLongitude(parseFloat(e.target.value))}
             className={`w-full px-3 py-2 border rounded-md ${!isValid ? 'border-red-500' : 'border-gray-300'}`}
             placeholder="e.g. 1.4442"
           />
@@ -103,7 +103,7 @@ export const Sidebar = () => {
             type="text"
             id="baroalt"
             value={baroalt}
-            onChange={(e) => setBaroalt(e.target.value)}
+            onChange={(e) => setBaroalt(parseFloat(e.target.value))}
             className={`w-full px-3 py-2 border rounded-md ${!isValid ? 'border-red-500' : 'border-gray-300'}`}
             placeholder="e.g. 1.4442"
           />

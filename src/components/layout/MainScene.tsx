@@ -10,6 +10,8 @@ import { EarthCities } from "../EarthCities"
 import { EarthGrid } from "../EarthGrid"
 import { ObserverMarker } from "../ObserverMarker"
 import { SpinningEarth } from "../SpinningEarth"
+import { AngleDisplay } from "../layout/AngleDisplay"
+import { HumidityVisibilityDisplay } from "../layout/HumidityVisibilityDisplay"
 import { ZoomControl } from "../layout/ZoomControl"
 import { focusCameraOnGPS, animateCameraFocus } from '../../utilities/cameraUtils'
 import * as THREE from 'three'
@@ -156,6 +158,8 @@ export const MainScene = () => {
                 <Stars radius={100} depth={50} count={5000} factor={4} saturation={0} fade speed={1} />
             </Canvas>
             <div className="absolute bottom-4 right-4 flex items-center gap-2">
+                <HumidityVisibilityDisplay />
+                <AngleDisplay />
                 <ZoomControl controlsRef={controlsRef} zoomStep={5} />
                 <div className="bg-black/70 text-white p-2 rounded text-xs font-mono">
                     {/* Camera: ({controlsRef.current.}, {cameraPos.y.toFixed(2)}, {cameraPos.z.toFixed(2)}) */}

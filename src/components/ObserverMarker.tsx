@@ -3,10 +3,32 @@ import * as THREE from 'three'
 import '@react-three/fiber'
 import { useStore } from '../store/useStore'
 import { kmToSceneUnits } from '../utilities/unitConversions'
-import { RadialFadeMaterial } from './RadialFadeMaterial'
+import { gpsToScenePosition } from '@/utilities/cameraUtils'
 
 export const ObserverMarker = () => {
+  const selectedFlight = useStore(state => state.selectedFlight)
   const observerPosition = useStore(state => state.observerPosition)
+  const observerFlightDistance = useMemo(() => {
+    if (observerPosition && selectedFlight) {
+      const observerPoint = gpsToScenePosition(
+        observerPosition.latitude,
+        observerPosition.longitude,
+        observerPosition.baro_altitude
+      )
+      const flightPoint = gpsToScenePosition(
+        selectedFlight.latitude,
+        selectedFlight.longitude,
+        selectedFlight.baro_altitude
+      )
+
+      const trajToFlightVec  = observerPoint.sub(flightPoint)
+
+      trajToFlightVec.z = 0
+
+       return trajToFlightVec.length()
+
+    }
+  }, [observerPosition, selectedFlight])
 
   const { position, quaternion } = useMemo(() => {
     if (!observerPosition) return { position: null, quaternion: null }
@@ -38,7 +60,7 @@ export const ObserverMarker = () => {
       </mesh>
       <mesh position={position} quaternion={quaternion}>
         <circleGeometry args={[kmToSceneUnits(100), 32, 0, Math.PI * 2]} />
-        <RadialFadeMaterial color="green" opacity={0.5} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="green" transparent opacity={0.5} side={THREE.DoubleSide} />
       </mesh>
     </>
   )

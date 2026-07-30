@@ -2,8 +2,7 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import { useStore } from '../store/useStore'
 import { gpsToScenePosition } from '../utilities/cameraUtils'
-import { SCENE_EARTH_RADIUS } from '../utilities/unitConversions'
-import { RadialFadeMaterial } from './RadialFadeMaterial'
+import { kmToSceneUnits, SCENE_EARTH_RADIUS } from '../utilities/unitConversions'
 
 const NORTH_POLE = new THREE.Vector3(0, SCENE_EARTH_RADIUS, 0)
 const SEGMENTS = 48
@@ -75,7 +74,7 @@ export const AzimuthAngleOverlay = () => {
     // Vertical sector - shows elevation angle
     const verticalVertices: number[] = []
     const verticalSegments = 16
-    const verticalRadius = radius * 0.6
+    const verticalRadius = radius * 1
     const verticalPlaneNormal = new THREE.Vector3().crossVectors(horizontalFlightDirection, up).normalize()
     const verticalPlaneRight = new THREE.Vector3().crossVectors(up, verticalPlaneNormal).normalize()
 
@@ -125,10 +124,10 @@ export const AzimuthAngleOverlay = () => {
   return (
     <group>
       <mesh geometry={overlay.sectorGeometry}>
-        <RadialFadeMaterial color="#facc15" opacity={0.35} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#facc15" transparent opacity={0.22} side={THREE.DoubleSide} />
       </mesh>
       <mesh geometry={overlay.verticalSectorGeometry}>
-        <RadialFadeMaterial color="#38bdf8" opacity={0.45} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#38bdf8" transparent opacity={0.3} side={THREE.DoubleSide} />
       </mesh>
       <line geometry={overlay.actualFlightRayGeometry}>
         <lineBasicMaterial color="#ef4444" transparent opacity={0.9} />

@@ -1,42 +1,26 @@
 import { Sidebar } from './components/layout/Sidebar'
 import { MainScene } from './components/layout/MainScene'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useStore } from '@/store/useStore'
 import { Flights } from './scripts/scrap-airplane'
+import { useAircraftData } from './hooks/useAircraftData'
 
 function App() {
   const setFlights = useStore(state => state.setFlights)
-  const [isLoading, setIsLoading] = useState(false)
+  const observerPosition = useStore(state => state.observerPosition)
+
+  const {error: aircraftDataError, formattedAircraftData, isLoading: aircraftDataLoading, refresh} = useAircraftData({ observerPosition })
   // Fetch flight data from assets
+
   useEffect(() => {
-    const fetchFlights = async () => {
-      try {
-        // Simulate API call delay
-        await new Promise(resolve => setTimeout(resolve, 500))
-        
-        const response = await fetch('/src/assets/adsb_sample.json')
-        if (!response.ok) {
-          throw new Error('Failed to fetch flight data')
-        }
-        
-        const data: Flights = await response.json()
-        
-        // Transform the data to match our expected format
-        // const transformedFlights = Object.values(data).map((flight: State) => ({
-        //   ...flight,
-        //   id: flight.callsign.trim()
-        // }))
-        
-        setFlights(data)
-        setIsLoading(false)
-      } catch (err) {
-        console.error('Error fetching flights:', err)
-        setIsLoading(false)
-      }
+    if (!aircraftDataLoading && !aircraftDataError && setFlights) {
+      setFlights(formattedAircraftData)
     }
-    
-    fetchFlights()
-  }, [setFlights])
+  }, [aircraftDataLoading, formattedAircraftData, aircraftDataError, setFlights])
+
+  useEffect(() => {
+    refresh(observerPosition)
+  }, [observerPosition, refresh])
 
   return (
     <div className="grid grid-cols-[10%_90%]">

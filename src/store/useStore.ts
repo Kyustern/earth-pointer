@@ -26,9 +26,9 @@ type StoreState = {
 }
 
 const DEFAULT_OBSERVER_POSITION: Coordinates = {
-  latitude: 43.6047,
-  longitude: 1.4442,
-  baro_altitude: 140,
+  latitude: 45.6791709420156,
+  longitude: -0.5932216931856488,
+  baro_altitude: 50,
 }
 
 export const useStore = create<StoreState>((set) => ({
